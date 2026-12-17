@@ -1,0 +1,226 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
+
+export interface AdminUserItem {
+  id: string;
+  name: string;
+  email: string;
+  role: "STUDENT" | "RECRUITER" | "ADMIN";
+  status: "ACTIVE" | "INACTIVE" | "PENDING_VERIFICATION";
+  createdAt: string;
+  subtitle: string;
+  isRecruiter: boolean;
+  isVerified: boolean | null;
+}
+
+const STATUS_BADGE: Record<AdminUserItem["status"], string> = {
+  ACTIVE: "bg-emerald-50 text-emerald-700",
+  INACTIVE: "bg-red-50 text-red-700",
+  PENDING_VERIFICATION: "bg-amber-50 text-amber-700",
+};
+
+export function UsersManager({
+  initialUsers,
+  currentUserId,
+}: {
+  initialUsers: AdminUserItem[];
+  currentUserId: string;
+}) {
+  const router = useRouter();
+  const [users, setUsers] = useState<AdminUserItem[]>(initialUsers);
+  const [roleFilter, setRoleFilter] = useState<string>("ALL");
+  const [search, setSearch] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
+    null,
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return users.filter((u) => {
+      if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.subtitle.toLowerCase().includes(q)
+      );
+    });
+  }, [users, roleFilter, search]);
+
+  async function updateUser(
+    userId: string,
+    payload: { status?: AdminUserItem["status"]; isVerified?: boolean },
+  ) {
+    setBusyId(userId);
+    setFeedback(null);
+
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "error", text: data.error ?? "Failed to update user." });
+        return;
+      }
+
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === userId
+            ? {
+                ...u,
+                status: payload.status ?? u.status,
+                isVerified:
+                  typeof payload.isVerified === "boolean" ? payload.isVerified : u.isVerified,
+              }
+            : u,
+        ),
+      );
+      setFeedback({ type: "success", text: "User account updated." });
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", text: "Network error while updating user." });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {feedback && (
+        <div
+          className={`rounded-lg border px-4 py-3 text-sm ${
+            feedback.type === "success"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, email, roll no, or company..."
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+          />
+        </div>
+
+        <select
+          value={roleFilter}
+          onChange={(e) => setRoleFilter(e.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+        >
+          <option value="ALL">All Roles</option>
+          <option value="STUDENT">Students</option>
+          <option value="RECRUITER">Recruiters</option>
+          <option value="ADMIN">Admins</option>
+        </select>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200 text-sm">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-4 py-3">User</th>
+                <th className="px-4 py-3">Role & Details</th>
+                <th className="px-4 py-3">Account Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                    No matching users found.
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((u) => {
+                  const isSelf = u.id === currentUserId;
+                  const nextStatus = u.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+
+                  return (
+                    <tr key={u.id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-slate-900">{u.name}</p>
+                        <p className="text-xs text-slate-500">{u.email}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-xs font-semibold text-slate-700">{u.role}</p>
+                        <p className="text-xs text-slate-500">{u.subtitle}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              STATUS_BADGE[u.status]
+                            }`}
+                          >
+                            {u.status}
+                          </span>
+                          {u.isRecruiter && (
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                u.isVerified
+                                  ? "bg-blue-50 text-blue-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {u.isVerified ? "Verified" : "Unverified"}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex flex-wrap justify-end gap-2">
+                          {u.isRecruiter && (
+                            <button
+                              type="button"
+                              disabled={busyId === u.id}
+                              onClick={() =>
+                                updateUser(u.id, { isVerified: !u.isVerified })
+                              }
+                              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+                            >
+                              {u.isVerified ? "Unverify" : "Verify Recruiter"}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busyId === u.id || isSelf}
+                            onClick={() => updateUser(u.id, { status: nextStatus })}
+                            className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                          >
+                            {isSelf
+                              ? "Current Admin"
+                              : u.status === "ACTIVE"
+                                ? "Deactivate"
+                                : "Activate"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
