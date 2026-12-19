@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Role } from "@prisma/client";
-import { Briefcase, LogOut, LayoutDashboard, UserCheck, Users, FileText } from "lucide-react";
-import { signOut } from "@/auth";
+import { Briefcase, LayoutDashboard, UserCheck, Users, FileText } from "lucide-react";
 import { MobileNav } from "@/components/mobile-nav";
+import { SignOutButton } from "@/components/sign-out-button";
 
 interface NavItem {
   href: string;
@@ -80,20 +80,7 @@ export function DashboardShell({
                 {role} · {userEmail}
               </p>
             </div>
-            <form
-              action={async () => {
-                "use server";
-                await signOut({ redirectTo: "/login" });
-              }}
-            >
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </button>
-            </form>
+            <SignOutButton />
           </div>
         </div>
       </header>
