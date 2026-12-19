@@ -49,16 +49,16 @@ export async function POST(request: Request) {
 
     const safeBaseName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const uniqueName = `${crypto.randomUUID()}-${safeBaseName}`;
-    const relativeDir = path.join("uploads", "resumes", student.id);
-    const absoluteDir = path.join(process.cwd(), "public", relativeDir);
+    const storageKey = `${student.id}/${uniqueName}`;
+    const absoluteDir = path.join(process.cwd(), "storage", "resumes", student.id);
     await mkdir(absoluteDir, { recursive: true });
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const absoluteFilePath = path.join(absoluteDir, uniqueName);
     await writeFile(absoluteFilePath, buffer);
 
-    const fileUrl = `/${relativeDir.replace(/\\/g, "/")}/${uniqueName}`;
-    const storageKey = `${student.id}/${uniqueName}`;
+    const resumeId = crypto.randomUUID();
+    const fileUrl = `/api/resumes/${resumeId}`;
 
     const resume = await prisma.$transaction(async (tx) => {
       await tx.resume.updateMany({
@@ -68,6 +68,7 @@ export async function POST(request: Request) {
 
       return tx.resume.create({
         data: {
+          id: resumeId,
           studentId: student.id,
           fileName: file.name,
           fileUrl,
@@ -165,9 +166,11 @@ export async function DELETE(request: Request) {
 
   await prisma.resume.delete({ where: { id: resumeId } });
 
-  // Best-effort cleanup of local file
-  const diskPath = path.join(process.cwd(), "public", existing.fileUrl.replace(/^\//, ""));
-  await unlink(diskPath).catch(() => undefined);
+  // Best-effort cleanup of private (and any legacy public) file
+  const privatePath = path.join(process.cwd(), "storage", "resumes", existing.storageKey);
+  const legacyPublicPath = path.join(process.cwd(), "public", existing.fileUrl.replace(/^\//, ""));
+  await unlink(privatePath).catch(() => undefined);
+  await unlink(legacyPublicPath).catch(() => undefined);
 
   // If the deleted resume was primary, promote the newest remaining resume
   if (existing.isPrimary) {
