@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { updateAdminUserSchema } from "@/lib/validations/admin";
 
@@ -37,7 +38,7 @@ export async function PATCH(
 
   const existing = await prisma.user.findUnique({
     where: { id: userId },
-    include: { recruiterProfile: { select: { id: true } } },
+    include: { recruiterProfile: { select: { id: true, isVerified: true } } },
   });
 
   if (!existing) {
@@ -56,6 +57,18 @@ export async function PATCH(
       where: { id: existing.recruiterProfile.id },
       data: { isVerified },
     });
+
+    if (isVerified !== existing.recruiterProfile.isVerified) {
+      await createNotification({
+        userId: existing.id,
+        emailTo: existing.email,
+        title: isVerified ? "Company Verified" : "Verification Removed",
+        message: isVerified
+          ? "Your recruiter account has been verified by the placement cell. New job postings will go live immediately."
+          : "Your recruiter verification status was removed by the placement cell.",
+        link: "/recruiter/profile",
+      });
+    }
   }
 
   return NextResponse.json({ message: "User updated successfully" });

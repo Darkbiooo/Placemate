@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { updateApplicationStatusSchema } from "@/lib/validations/recruiter";
 
@@ -36,6 +37,17 @@ export async function PATCH(
     select: {
       id: true,
       status: true,
+      student: {
+        select: {
+          user: { select: { id: true, email: true } },
+        },
+      },
+      job: {
+        select: {
+          title: true,
+          recruiter: { select: { companyName: true } },
+        },
+      },
     },
   });
 
@@ -60,6 +72,14 @@ export async function PATCH(
       },
     }),
   ]);
+
+  await createNotification({
+    userId: existing.student.user.id,
+    emailTo: existing.student.user.email,
+    title: `Application Update: ${existing.job.title}`,
+    message: `Your application at ${existing.job.recruiter.companyName} is now ${status}.`,
+    link: "/student/applications",
+  });
 
   return NextResponse.json({
     application: updated,

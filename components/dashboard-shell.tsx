@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Role } from "@prisma/client";
 import { Briefcase, LayoutDashboard, UserCheck, Users, FileText } from "lucide-react";
 import { MobileNav } from "@/components/mobile-nav";
+import { NotificationBell } from "@/components/notification-bell";
 import { SignOutButton } from "@/components/sign-out-button";
 
 interface NavItem {
@@ -73,13 +74,14 @@ export function DashboardShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div className="hidden sm:block text-right">
               <p className="text-sm font-medium text-slate-900 leading-none">{userName}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {role} · {userEmail}
               </p>
             </div>
+            <NotificationBell />
             <SignOutButton />
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { createNotification } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { moderateJobSchema } from "@/lib/validations/admin";
 
@@ -28,7 +29,16 @@ export async function PATCH(
 
   const existing = await prisma.job.findUnique({
     where: { id: jobId },
-    select: { id: true },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      recruiter: {
+        select: {
+          user: { select: { id: true, email: true } },
+        },
+      },
+    },
   });
 
   if (!existing) {
@@ -68,6 +78,16 @@ export async function PATCH(
     },
   });
 
+  if (data.status !== undefined && data.status !== existing.status) {
+    await createNotification({
+      userId: existing.recruiter.user.id,
+      emailTo: existing.recruiter.user.email,
+      title: `Job Posting ${data.status}`,
+      message: `Your job posting "${updated.title}" was updated to ${data.status} by the placement cell.`,
+      link: "/recruiter/jobs",
+    });
+  }
+
   return NextResponse.json({
     job: {
       ...updated,
@@ -91,7 +111,16 @@ export async function DELETE(
   const { jobId } = await context.params;
   const existing = await prisma.job.findUnique({
     where: { id: jobId },
-    select: { id: true },
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      recruiter: {
+        select: {
+          user: { select: { id: true, email: true } },
+        },
+      },
+    },
   });
 
   if (!existing) {
