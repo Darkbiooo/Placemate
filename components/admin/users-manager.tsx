@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export interface AdminUserItem {
   id: string;
@@ -33,6 +34,8 @@ export function UsersManager({
   const [users, setUsers] = useState<AdminUserItem[]>(initialUsers);
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null,
@@ -50,6 +53,11 @@ export function UsersManager({
       );
     });
   }, [users, roleFilter, search]);
+
+  const paginated = useMemo(
+    () => filtered.slice((page - 1) * pageSize, page * pageSize),
+    [filtered, page],
+  );
 
   async function updateUser(
     userId: string,
@@ -112,7 +120,10 @@ export function UsersManager({
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by name, email, roll no, or company..."
             className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
           />
@@ -120,7 +131,10 @@ export function UsersManager({
 
         <select
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
+          onChange={(e) => {
+            setRoleFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
         >
           <option value="ALL">All Roles</option>
@@ -149,7 +163,7 @@ export function UsersManager({
                   </td>
                 </tr>
               ) : (
-                filtered.map((u) => {
+                paginated.map((u) => {
                   const isSelf = u.id === currentUserId;
                   const nextStatus = u.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
 
@@ -221,6 +235,13 @@ export function UsersManager({
           </table>
         </div>
       </div>
+
+      <PaginationControls
+        currentPage={page}
+        totalItems={filtered.length}
+        pageSize={pageSize}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

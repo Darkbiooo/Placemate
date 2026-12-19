@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export type ApplicationStage =
   | "APPLIED"
@@ -53,6 +54,8 @@ export function ApplicantsManager({
   const router = useRouter();
   const [applicants, setApplicants] = useState<ApplicantItem[]>(initialApplicants);
   const [stageFilter, setStageFilter] = useState<string>("ALL");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [remarksMap, setRemarksMap] = useState<Record<string, string>>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -62,6 +65,7 @@ export function ApplicantsManager({
   const filtered = applicants.filter((a) =>
     stageFilter === "ALL" ? true : a.status === stageFilter,
   );
+  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   async function handleStageUpdate(applicationId: string, nextStatus: ApplicationStage) {
     setUpdatingId(applicationId);
@@ -118,7 +122,10 @@ export function ApplicantsManager({
         </p>
         <select
           value={stageFilter}
-          onChange={(e) => setStageFilter(e.target.value)}
+          onChange={(e) => {
+            setStageFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700"
         >
           <option value="ALL">All Stages</option>
@@ -136,7 +143,7 @@ export function ApplicantsManager({
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((app) => (
+          {paginated.map((app) => (
             <div
               key={app.applicationId}
               className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -245,6 +252,13 @@ export function ApplicantsManager({
           ))}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={page}
+        totalItems={filtered.length}
+        pageSize={pageSize}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

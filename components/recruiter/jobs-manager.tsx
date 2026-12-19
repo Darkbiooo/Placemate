@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Briefcase, Calendar, MapPin, Plus, Trash2, Users } from "lucide-react";
+import { Briefcase, Calendar, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { JobEditForm, type EditableJobValues } from "@/components/shared/job-edit-form";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export interface RecruiterJobItem {
   id: string;
@@ -38,6 +40,9 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
   const router = useRouter();
   const [jobs, setJobs] = useState<RecruiterJobItem[]>(initialJobs);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
@@ -392,7 +397,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
         </div>
       ) : (
         <div className="space-y-4">
-          {jobs.map((job) => (
+          {jobs.slice((page - 1) * pageSize, page * pageSize).map((job) => (
             <div
               key={job.id}
               className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -448,6 +453,17 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
                   )}
                   <button
                     type="button"
+                    onClick={() =>
+                      setEditingJobId((prev) => (prev === job.id ? null : job.id))
+                    }
+                    title="Edit job"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => handleDeleteJob(job.id)}
                     title="Delete job"
                     className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer"
@@ -470,10 +486,33 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
                   </span>
                 )}
               </div>
+
+              {editingJobId === job.id && (
+                <JobEditForm
+                  job={job}
+                  endpoint={`/api/recruiter/jobs/${job.id}`}
+                  onCancel={() => setEditingJobId(null)}
+                  onSaved={(updated: EditableJobValues) => {
+                    setJobs((prev) =>
+                      prev.map((j) => (j.id === job.id ? { ...j, ...updated } : j)),
+                    );
+                    setEditingJobId(null);
+                    setFeedback({ type: "success", text: "Job posting updated." });
+                    router.refresh();
+                  }}
+                />
+              )}
             </div>
           ))}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={page}
+        totalItems={jobs.length}
+        pageSize={pageSize}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

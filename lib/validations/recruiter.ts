@@ -33,6 +33,10 @@ export const updateJobStatusSchema = z.object({
   status: z.enum(["OPEN", "CLOSED"]),
 });
 
+export const updateJobSchema = createJobSchema.partial().extend({
+  status: z.enum(["OPEN", "CLOSED"]).optional(),
+});
+
 export const updateApplicationStatusSchema = z.object({
   status: z.enum(["APPLIED", "SHORTLISTED", "INTERVIEW", "SELECTED", "REJECTED"]),
   remarks: z.string().trim().max(500).optional().or(z.literal("")),

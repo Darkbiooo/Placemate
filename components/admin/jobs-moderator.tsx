@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Briefcase, Calendar, MapPin, Trash2, Users } from "lucide-react";
+import { Briefcase, Calendar, MapPin, Pencil, Trash2, Users } from "lucide-react";
+import { JobEditForm, type EditableJobValues } from "@/components/shared/job-edit-form";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export type AdminJobStatus = "PENDING_APPROVAL" | "OPEN" | "CLOSED" | "REJECTED";
 
 export interface AdminJobItem {
   id: string;
   title: string;
+  description: string;
   companyName: string;
   isVerifiedCompany: boolean;
   location: string;
@@ -18,6 +21,9 @@ export interface AdminJobItem {
   status: AdminJobStatus;
   minCgpa: number;
   maxBacklogs: number;
+  allowedBranches: string[];
+  allowedYears: number[];
+  requiredSkills: string[];
   applicantCount: number;
 }
 
@@ -32,6 +38,9 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
   const router = useRouter();
   const [jobs, setJobs] = useState<AdminJobItem[]>(initialJobs);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null,
@@ -114,7 +123,10 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
         </p>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700"
         >
           <option value="ALL">All Statuses</option>
@@ -131,7 +143,7 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((job) => (
+          {filtered.slice((page - 1) * pageSize, page * pageSize).map((job) => (
             <div
               key={job.id}
               className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -216,6 +228,17 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
                   <button
                     type="button"
                     disabled={busyId === job.id}
+                    onClick={() =>
+                      setEditingJobId((prev) => (prev === job.id ? null : job.id))
+                    }
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === job.id}
                     onClick={() => handleDelete(job.id)}
                     title="Delete job posting"
                     className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 cursor-pointer"
@@ -224,10 +247,33 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
                   </button>
                 </div>
               </div>
+
+              {editingJobId === job.id && (
+                <JobEditForm
+                  job={job}
+                  endpoint={`/api/admin/jobs/${job.id}`}
+                  onCancel={() => setEditingJobId(null)}
+                  onSaved={(updated: EditableJobValues) => {
+                    setJobs((prev) =>
+                      prev.map((j) => (j.id === job.id ? { ...j, ...updated } : j)),
+                    );
+                    setEditingJobId(null);
+                    setFeedback({ type: "success", text: "Job posting updated." });
+                    router.refresh();
+                  }}
+                />
+              )}
             </div>
           ))}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={page}
+        totalItems={filtered.length}
+        pageSize={pageSize}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

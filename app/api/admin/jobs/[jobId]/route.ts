@@ -35,9 +35,37 @@ export async function PATCH(
     return NextResponse.json({ error: "Job posting not found" }, { status: 404 });
   }
 
+  const data = parsed.data;
+  let deadlineDate: Date | undefined;
+  if (data.deadline !== undefined) {
+    deadlineDate = new Date(data.deadline);
+    if (Number.isNaN(deadlineDate.getTime())) {
+      return NextResponse.json({ error: "Invalid deadline date." }, { status: 400 });
+    }
+  }
+
   const updated = await prisma.job.update({
     where: { id: jobId },
-    data: { status: parsed.data.status },
+    data: {
+      ...(data.title !== undefined ? { title: data.title } : {}),
+      ...(data.description !== undefined ? { description: data.description } : {}),
+      ...(data.location !== undefined ? { location: data.location } : {}),
+      ...(data.jobType !== undefined ? { jobType: data.jobType } : {}),
+      ...(data.compensation !== undefined
+        ? { compensation: data.compensation || null }
+        : {}),
+      ...(deadlineDate !== undefined ? { deadline: deadlineDate } : {}),
+      ...(data.minCgpa !== undefined ? { minCgpa: data.minCgpa } : {}),
+      ...(data.maxBacklogs !== undefined ? { maxBacklogs: data.maxBacklogs } : {}),
+      ...(data.allowedBranches !== undefined
+        ? { allowedBranches: data.allowedBranches }
+        : {}),
+      ...(data.allowedYears !== undefined ? { allowedYears: data.allowedYears } : {}),
+      ...(data.requiredSkills !== undefined
+        ? { requiredSkills: data.requiredSkills }
+        : {}),
+      ...(data.status !== undefined ? { status: data.status } : {}),
+    },
   });
 
   return NextResponse.json({

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { updateJobStatusSchema } from "@/lib/validations/recruiter";
+import { updateJobSchema } from "@/lib/validations/recruiter";
 
 export async function PATCH(
   request: Request,
@@ -17,11 +17,11 @@ export async function PATCH(
 
   const { jobId } = await context.params;
   const body = await request.json().catch(() => ({}));
-  const parsed = updateJobStatusSchema.safeParse(body);
+  const parsed = updateJobSchema.safeParse(body);
 
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid job status" },
+      { error: parsed.error.issues[0]?.message ?? "Invalid job update data" },
       { status: 400 },
     );
   }
@@ -38,16 +38,47 @@ export async function PATCH(
     return NextResponse.json({ error: "Job posting not found" }, { status: 404 });
   }
 
-  if (job.status === "PENDING_APPROVAL" || job.status === "REJECTED") {
+  const data = parsed.data;
+  if (
+    data.status !== undefined &&
+    (job.status === "PENDING_APPROVAL" || job.status === "REJECTED")
+  ) {
     return NextResponse.json(
       { error: "Cannot change status of a job that is pending approval or rejected." },
       { status: 400 },
     );
   }
 
+  let deadlineDate: Date | undefined;
+  if (data.deadline !== undefined) {
+    deadlineDate = new Date(data.deadline);
+    if (Number.isNaN(deadlineDate.getTime())) {
+      return NextResponse.json({ error: "Invalid deadline date." }, { status: 400 });
+    }
+  }
+
   const updated = await prisma.job.update({
     where: { id: job.id },
-    data: { status: parsed.data.status },
+    data: {
+      ...(data.title !== undefined ? { title: data.title } : {}),
+      ...(data.description !== undefined ? { description: data.description } : {}),
+      ...(data.location !== undefined ? { location: data.location } : {}),
+      ...(data.jobType !== undefined ? { jobType: data.jobType } : {}),
+      ...(data.compensation !== undefined
+        ? { compensation: data.compensation || null }
+        : {}),
+      ...(deadlineDate !== undefined ? { deadline: deadlineDate } : {}),
+      ...(data.minCgpa !== undefined ? { minCgpa: data.minCgpa } : {}),
+      ...(data.maxBacklogs !== undefined ? { maxBacklogs: data.maxBacklogs } : {}),
+      ...(data.allowedBranches !== undefined
+        ? { allowedBranches: data.allowedBranches }
+        : {}),
+      ...(data.allowedYears !== undefined ? { allowedYears: data.allowedYears } : {}),
+      ...(data.requiredSkills !== undefined
+        ? { requiredSkills: data.requiredSkills }
+        : {}),
+      ...(data.status !== undefined ? { status: data.status } : {}),
+    },
   });
 
   return NextResponse.json({

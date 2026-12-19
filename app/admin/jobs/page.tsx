@@ -21,6 +21,7 @@ export default async function AdminJobsPage() {
   const items: AdminJobItem[] = jobs.map((job) => ({
     id: job.id,
     title: job.title,
+    description: job.description,
     companyName: job.recruiter.companyName,
     isVerifiedCompany: job.recruiter.isVerified,
     location: job.location,
@@ -30,6 +31,9 @@ export default async function AdminJobsPage() {
     status: job.status,
     minCgpa: Number(job.minCgpa.toString()),
     maxBacklogs: job.maxBacklogs,
+    allowedBranches: job.allowedBranches,
+    allowedYears: job.allowedYears,
+    requiredSkills: job.requiredSkills,
     applicantCount: job._count.applications,
   }));
 

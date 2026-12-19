@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, Calendar, CheckCircle2, MapPin, Search, XCircle } from "lucide-react";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export interface JobBrowserItem {
   id: string;
@@ -42,6 +43,8 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
   const [search, setSearch] = useState("");
   const [jobTypeFilter, setJobTypeFilter] = useState("ALL");
   const [eligibleOnly, setEligibleOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
   const [selectedResumeId, setSelectedResumeId] = useState<string>(
@@ -73,6 +76,11 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
       );
     });
   }, [jobs, search, jobTypeFilter, eligibleOnly]);
+
+  const paginatedJobs = useMemo(
+    () => filteredJobs.slice((page - 1) * pageSize, page * pageSize),
+    [filteredJobs, page],
+  );
 
   async function handleApply(jobId: string) {
     setSubmitting(true);
@@ -137,7 +145,10 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search by role, company, location, or skill..."
             className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
           />
@@ -146,7 +157,10 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
         <div className="flex flex-wrap items-center gap-3">
           <select
             value={jobTypeFilter}
-            onChange={(e) => setJobTypeFilter(e.target.value)}
+            onChange={(e) => {
+              setJobTypeFilter(e.target.value);
+              setPage(1);
+            }}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:outline-none"
           >
             <option value="ALL">All Job Types</option>
@@ -161,7 +175,10 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
             <input
               type="checkbox"
               checked={eligibleOnly}
-              onChange={(e) => setEligibleOnly(e.target.checked)}
+              onChange={(e) => {
+                setEligibleOnly(e.target.checked);
+                setPage(1);
+              }}
               className="h-4 w-4 rounded border-slate-300 text-slate-900"
             />
             Eligible only
@@ -175,7 +192,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredJobs.map((job) => {
+          {paginatedJobs.map((job) => {
             const currentStatus = appliedMap[job.id] ?? job.applicationStatus;
             const isApplying = applyingJobId === job.id;
 
@@ -355,6 +372,13 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
           })}
         </div>
       )}
+
+      <PaginationControls
+        currentPage={page}
+        totalItems={filteredJobs.length}
+        pageSize={pageSize}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

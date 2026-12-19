@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Role } from "@prisma/client";
 import { Briefcase, LogOut, LayoutDashboard, UserCheck, Users, FileText } from "lucide-react";
 import { signOut } from "@/auth";
+import { MobileNav } from "@/components/mobile-nav";
 
 interface NavItem {
   href: string;
@@ -47,8 +48,11 @@ export function DashboardShell({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
+        <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3 md:gap-6">
+            <MobileNav
+              items={navItems.map((item) => ({ href: item.href, label: item.label }))}
+            />
             <Link href={navItems[0].href} className="flex items-center gap-2 font-semibold text-slate-900">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
                 P
