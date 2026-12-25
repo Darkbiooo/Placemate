@@ -39,25 +39,25 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Students</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{studentCount}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Recruiters</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{recruiterCount}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Job Postings</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{jobCount}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Applications</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{applicationCount}</p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
           <h2 className="text-base font-semibold text-slate-900">Administration</h2>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
@@ -82,7 +82,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex items-center justify-between">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500">Jobs Pending Approval</p>
               <p className="mt-1 text-2xl font-bold text-amber-600">{pendingJobsCount}</p>
@@ -94,7 +94,7 @@ export default async function AdminDashboardPage() {
               Review
             </Link>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex items-center justify-between">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-sm text-slate-500">Unverified Recruiters</p>
               <p className="mt-1 text-2xl font-bold text-amber-600">{unverifiedRecruitersCount}</p>

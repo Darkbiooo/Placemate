@@ -205,7 +205,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="lg:col-span-2 rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Personal & Academic Details</h2>
         <p className="mt-1 text-sm text-slate-500">
           Keep your CGPA, backlogs, and skills up to date for accurate job eligibility checks.
@@ -401,7 +401,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
         </form>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm h-fit">
+      <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm h-fit">
         <h2 className="text-lg font-semibold text-slate-900">Resumes</h2>
         <p className="mt-1 text-sm text-slate-500">
           Upload a PDF resume (max 5 MB). Your primary resume is attached automatically when you apply.

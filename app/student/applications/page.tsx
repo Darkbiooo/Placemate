@@ -68,7 +68,7 @@ export default async function StudentApplicationsPage() {
         </div>
 
         {applications.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-10 text-center">
             <p className="text-sm text-slate-600">You haven&apos;t applied to any jobs yet.</p>
             <Link
               href="/student/jobs"
@@ -82,7 +82,7 @@ export default async function StudentApplicationsPage() {
             {applications.map((app) => (
               <div
                 key={app.id}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>

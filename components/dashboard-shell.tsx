@@ -42,8 +42,8 @@ export function DashboardShell({
   const navItems = ROLE_NAV[role];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-gradient-to-b from-blue-50/70 via-slate-50 to-slate-100 text-slate-900 flex flex-col">
+      <header className="sticky top-0 z-20 bg-blue-50/40 backdrop-blur-md">
         <div className="relative mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3 md:gap-6">
             <MobileNav

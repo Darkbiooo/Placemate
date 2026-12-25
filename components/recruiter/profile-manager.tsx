@@ -72,7 +72,7 @@ export function RecruiterProfileManager({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm max-w-3xl">
+    <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Company & Contact Details</h2>

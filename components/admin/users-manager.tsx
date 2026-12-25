@@ -156,7 +156,7 @@ export function UsersManager({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
@@ -200,7 +200,7 @@ export function UsersManager({
       {showCreateAdmin && (
         <form
           onSubmit={handleCreateAdmin}
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+          className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm space-y-4"
         >
           <h2 className="text-base font-semibold text-slate-900">Create New Admin Account</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -258,7 +258,7 @@ export function UsersManager({
         </form>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/90 shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">

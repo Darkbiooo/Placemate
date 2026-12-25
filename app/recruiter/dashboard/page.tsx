@@ -55,23 +55,23 @@ export default async function RecruiterDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Verification Status</p>
             <p className="mt-2 text-xl font-bold text-slate-900">
               {recruiter?.isVerified ? "Verified" : "Pending Verification"}
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Published Jobs</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{totalJobs}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Total Applicants</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{totalApplicants}</p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
           <h2 className="text-base font-semibold text-slate-900">Quick Actions</h2>
           <div className="mt-4 flex gap-3">
             <Link
@@ -89,7 +89,7 @@ export default async function RecruiterDashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">Recent Applicants</h2>
             <Link

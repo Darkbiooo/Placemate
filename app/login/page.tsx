@@ -36,8 +36,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-blue-50/70 via-slate-50 to-slate-100 px-4 py-12">
+      <div className="w-full max-w-md rounded-xl border border-slate-200/80 bg-slate-50/90 p-8 shadow-sm">
         <div className="mb-6">
           <Link href="/" className="text-sm font-semibold text-slate-500 hover:text-slate-900">
             ← Back to PlaceMate

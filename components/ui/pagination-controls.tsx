@@ -22,7 +22,7 @@ export function PaginationControls({
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-slate-600">
         Showing <span className="font-medium text-slate-900">{startItem}</span>–
         <span className="font-medium text-slate-900">{endItem}</span> of{" "}

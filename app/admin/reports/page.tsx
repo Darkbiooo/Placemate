@@ -90,26 +90,26 @@ export default async function AdminReportsPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Registered Students</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{totalStudents}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Verified Recruiters</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{verifiedRecruiters}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Open Jobs</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">{openJobs}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 shadow-sm">
             <p className="text-sm text-slate-500">Placed Students</p>
             <p className="mt-2 text-2xl font-bold text-emerald-700">{placedStudentIds.size}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
             <h2 className="text-base font-semibold text-slate-900">
               Application Pipeline ({totalApplications} total)
             </h2>
@@ -138,7 +138,7 @@ export default async function AdminReportsPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm">
             <h2 className="text-base font-semibold text-slate-900">Department Summary</h2>
             <div className="mt-4 space-y-3">
               {studentsByDept.length === 0 ? (

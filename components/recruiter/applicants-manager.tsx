@@ -126,7 +126,7 @@ export function ApplicantsManager({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 shadow-sm">
         <p className="text-sm font-medium text-slate-700">
           Showing {filtered.length} of {applicants.length} applicants
         </p>
@@ -162,7 +162,7 @@ export function ApplicantsManager({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-10 text-center text-sm text-slate-500">
           No applicants in this stage yet.
         </div>
       ) : (
@@ -170,7 +170,7 @@ export function ApplicantsManager({
           {paginated.map((app) => (
             <div
               key={app.applicationId}
-              className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-6 shadow-sm"
             >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="space-y-2">
