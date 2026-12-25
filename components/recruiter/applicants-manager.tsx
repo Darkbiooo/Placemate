@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText } from "lucide-react";
+import { FileText, Sparkles } from "lucide-react";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import type { SkillMatchResult } from "@/lib/resume-matcher";
 
 export type ApplicationStage =
   | "APPLIED"
@@ -28,6 +29,7 @@ export interface ApplicantItem {
   skills: string[];
   resumeFileName: string | null;
   resumeFileUrl: string | null;
+  skillMatch: SkillMatchResult;
 }
 
 const STAGE_STYLES: Record<ApplicationStage, string> = {
@@ -54,6 +56,7 @@ export function ApplicantsManager({
   const router = useRouter();
   const [applicants, setApplicants] = useState<ApplicantItem[]>(initialApplicants);
   const [stageFilter, setStageFilter] = useState<string>("ALL");
+  const [sortBy, setSortBy] = useState<"NEWEST" | "MATCH">("NEWEST");
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [remarksMap, setRemarksMap] = useState<Record<string, string>>({});
@@ -62,9 +65,16 @@ export function ApplicantsManager({
     null,
   );
 
-  const filtered = applicants.filter((a) =>
-    stageFilter === "ALL" ? true : a.status === stageFilter,
-  );
+  const filtered = useMemo(() => {
+    const list = applicants.filter((a) =>
+      stageFilter === "ALL" ? true : a.status === stageFilter,
+    );
+    if (sortBy === "MATCH") {
+      return [...list].sort((a, b) => b.skillMatch.score - a.skillMatch.score);
+    }
+    return list;
+  }, [applicants, stageFilter, sortBy]);
+
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   async function handleStageUpdate(applicationId: string, nextStatus: ApplicationStage) {
@@ -120,21 +130,35 @@ export function ApplicantsManager({
         <p className="text-sm font-medium text-slate-700">
           Showing {filtered.length} of {applicants.length} applicants
         </p>
-        <select
-          value={stageFilter}
-          onChange={(e) => {
-            setStageFilter(e.target.value);
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700"
-        >
-          <option value="ALL">All Stages</option>
-          {STAGES.map((stage) => (
-            <option key={stage} value={stage}>
-              {stage}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value as "NEWEST" | "MATCH");
+              setPage(1);
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700"
+          >
+            <option value="NEWEST">Sort: Newest</option>
+            <option value="MATCH">Sort: Highest Skill Match</option>
+          </select>
+
+          <select
+            value={stageFilter}
+            onChange={(e) => {
+              setStageFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700"
+          >
+            <option value="ALL">All Stages</option>
+            {STAGES.map((stage) => (
+              <option key={stage} value={stage}>
+                {stage}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -158,6 +182,18 @@ export function ApplicantsManager({
                       }`}
                     >
                       {app.status}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        app.skillMatch.score >= 70
+                          ? "bg-emerald-50 text-emerald-700"
+                          : app.skillMatch.score >= 40
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Skill Match: {app.skillMatch.score}%
                     </span>
                   </div>
 
@@ -188,6 +224,24 @@ export function ApplicantsManager({
                           {skill}
                         </span>
                       ))}
+                    </div>
+                  )}
+
+                  {(app.skillMatch.matchedSkills.length > 0 ||
+                    app.skillMatch.missingSkills.length > 0) && (
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                      {app.skillMatch.matchedSkills.length > 0 && (
+                        <p className="text-emerald-700">
+                          <span className="font-medium">Matched skills:</span>{" "}
+                          {app.skillMatch.matchedSkills.join(", ")}
+                        </p>
+                      )}
+                      {app.skillMatch.missingSkills.length > 0 && (
+                        <p className="text-slate-500 mt-0.5">
+                          <span className="font-medium">Missing required skills:</span>{" "}
+                          {app.skillMatch.missingSkills.join(", ")}
+                        </p>
+                      )}
                     </div>
                   )}
 

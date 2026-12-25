@@ -485,7 +485,25 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
                     Branches: {job.allowedBranches.join(", ")}
                   </span>
                 )}
+                {job.allowedYears.length > 0 && (
+                  <span className="rounded-md bg-slate-100 px-2 py-1">
+                    Batches: {job.allowedYears.join(", ")}
+                  </span>
+                )}
               </div>
+
+              {job.requiredSkills.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {job.requiredSkills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-slate-200 px-2.5 py-0.5 text-xs text-slate-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               {editingJobId === job.id && (
                 <JobEditForm

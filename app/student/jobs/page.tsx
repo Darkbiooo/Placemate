@@ -3,6 +3,7 @@ import { JobsBrowser, type JobBrowserItem } from "@/components/student/jobs-brow
 import { requireRole } from "@/lib/auth-helpers";
 import { checkJobEligibility } from "@/lib/eligibility";
 import { prisma } from "@/lib/prisma";
+import { computeSkillMatch, readResumeText } from "@/lib/resume-matcher";
 
 export const instant = false;
 
@@ -40,8 +41,16 @@ export default async function StudentJobsPage() {
     (student?.applications ?? []).map((app) => [app.jobId, app.status]),
   );
 
+  const primaryResumeText = await readResumeText(student?.resumes[0]?.storageKey);
+
   const jobItems: JobBrowserItem[] = openJobs.map((job) => {
     const eligibility = checkJobEligibility(student, job, now);
+    const skillMatch = computeSkillMatch({
+      requiredSkills: job.requiredSkills,
+      studentSkills: student?.skills ?? [],
+      resumeText: primaryResumeText,
+    });
+
     return {
       id: job.id,
       title: job.title,
@@ -60,6 +69,7 @@ export default async function StudentJobsPage() {
       eligible: eligibility.eligible,
       eligibilityReasons: eligibility.reasons,
       applicationStatus: applicationByJobId.get(job.id) ?? null,
+      skillMatch,
     };
   });
 

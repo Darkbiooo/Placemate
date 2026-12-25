@@ -32,7 +32,19 @@ export function NotificationBell() {
   }
 
   useEffect(() => {
-    void loadNotifications();
+    let active = true;
+    fetch("/api/notifications", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setNotifications(data.notifications ?? []);
+        setUnreadCount(data.unreadCount ?? 0);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleOpenToggle() {

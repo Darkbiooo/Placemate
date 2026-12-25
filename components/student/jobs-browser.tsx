@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Briefcase, Calendar, CheckCircle2, MapPin, Search, XCircle } from "lucide-react";
+import { Briefcase, Calendar, CheckCircle2, MapPin, Search, Sparkles, XCircle } from "lucide-react";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import type { SkillMatchResult } from "@/lib/resume-matcher";
 
 export interface JobBrowserItem {
   id: string;
@@ -24,6 +25,7 @@ export interface JobBrowserItem {
   eligible: boolean;
   eligibilityReasons: string[];
   applicationStatus: string | null;
+  skillMatch: SkillMatchResult;
 }
 
 export interface ResumeOption {
@@ -217,6 +219,20 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
                         <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
                           <XCircle className="h-3.5 w-3.5" />
                           Not Eligible
+                        </span>
+                      )}
+                      {job.requiredSkills.length > 0 && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            job.skillMatch.score >= 70
+                              ? "bg-emerald-50 text-emerald-700"
+                              : job.skillMatch.score >= 40
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          Skill Match: {job.skillMatch.score}%
                         </span>
                       )}
                     </div>

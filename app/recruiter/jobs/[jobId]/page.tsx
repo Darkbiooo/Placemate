@@ -7,6 +7,7 @@ import {
 } from "@/components/recruiter/applicants-manager";
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
+import { computeSkillMatch, readResumeText } from "@/lib/resume-matcher";
 
 export const instant = false;
 
@@ -30,7 +31,7 @@ export default async function RecruiterJobApplicantsPage(props: {
             },
           },
           resume: {
-            select: { fileName: true, fileUrl: true },
+            select: { fileName: true, fileUrl: true, storageKey: true },
           },
         },
         orderBy: { appliedAt: "desc" },
@@ -42,23 +43,35 @@ export default async function RecruiterJobApplicantsPage(props: {
     notFound();
   }
 
-  const applicants: ApplicantItem[] = job.applications.map((app) => ({
-    applicationId: app.id,
-    status: app.status,
-    appliedAt: app.appliedAt.toISOString(),
-    notes: app.notes,
-    studentName: app.student.user.name,
-    studentEmail: app.student.user.email,
-    rollNo: app.student.rollNo,
-    department: app.student.department,
-    course: app.student.course,
-    graduationYear: app.student.graduationYear,
-    cgpa: Number(app.student.cgpa.toString()),
-    backlogs: app.student.backlogs,
-    skills: app.student.skills,
-    resumeFileName: app.resume?.fileName ?? null,
-    resumeFileUrl: app.resume?.fileUrl ?? null,
-  }));
+  const applicants: ApplicantItem[] = await Promise.all(
+    job.applications.map(async (app) => {
+      const resumeText = await readResumeText(app.resume?.storageKey);
+      const skillMatch = computeSkillMatch({
+        requiredSkills: job.requiredSkills,
+        studentSkills: app.student.skills,
+        resumeText,
+      });
+
+      return {
+        applicationId: app.id,
+        status: app.status,
+        appliedAt: app.appliedAt.toISOString(),
+        notes: app.notes,
+        studentName: app.student.user.name,
+        studentEmail: app.student.user.email,
+        rollNo: app.student.rollNo,
+        department: app.student.department,
+        course: app.student.course,
+        graduationYear: app.student.graduationYear,
+        cgpa: Number(app.student.cgpa.toString()),
+        backlogs: app.student.backlogs,
+        skills: app.student.skills,
+        resumeFileName: app.resume?.fileName ?? null,
+        resumeFileUrl: app.resume?.fileUrl ?? null,
+        skillMatch,
+      };
+    }),
+  );
 
   return (
     <DashboardShell
