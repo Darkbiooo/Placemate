@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, Calendar, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { JobEditForm, type EditableJobValues } from "@/components/shared/job-edit-form";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import { useToast } from "@/components/ui/toast-provider";
 
 export interface RecruiterJobItem {
   id: string;
@@ -38,9 +40,11 @@ const STATUS_BADGE: Record<string, string> = {
 
 export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState<RecruiterJobItem[]>(initialJobs);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
@@ -181,6 +185,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
 
       setJobs((prev) => prev.filter((j) => j.id !== jobId));
       setFeedback({ type: "success", text: "Job posting deleted." });
+      showToast("success", "Job posting deleted.");
       router.refresh();
     } catch {
       setFeedback({ type: "error", text: "Network error while deleting job posting." });
@@ -216,7 +221,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
           type="button"
           disabled={!hasProfile}
           onClick={() => setShowCreateForm((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50 transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           {showCreateForm ? "Close Form" : "Post New Job"}
@@ -383,7 +388,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+              className="rounded-lg bg-blue-900 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer"
             >
               {submitting ? "Publishing..." : "Publish Job"}
             </button>
@@ -438,7 +443,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/recruiter/jobs/${job.id}`}
-                    className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800"
+                    className="rounded-lg bg-blue-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800"
                   >
                     View Applicants ({job.applicantCount})
                   </Link>
@@ -464,7 +469,7 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteJob(job.id)}
+                    onClick={() => setConfirmDeleteId(job.id)}
                     title="Delete job"
                     className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                   >
@@ -530,6 +535,19 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
         totalItems={jobs.length}
         pageSize={pageSize}
         onPageChange={setPage}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Delete Job Posting"
+        description="Are you sure you want to delete this job posting and all its applications?"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) {
+            void handleDeleteJob(confirmDeleteId);
+          }
+          setConfirmDeleteId(null);
+        }}
       />
     </div>
   );

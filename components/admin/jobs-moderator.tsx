@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Briefcase, Calendar, MapPin, Pencil, Trash2, Users } from "lucide-react";
 import { JobEditForm, type EditableJobValues } from "@/components/shared/job-edit-form";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import { useToast } from "@/components/ui/toast-provider";
 
 export type AdminJobStatus = "PENDING_APPROVAL" | "OPEN" | "CLOSED" | "REJECTED";
 
@@ -36,9 +38,11 @@ const STATUS_BADGE: Record<AdminJobStatus, string> = {
 
 export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [jobs, setJobs] = useState<AdminJobItem[]>(initialJobs);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [editingJobId, setEditingJobId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -95,6 +99,7 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
 
       setJobs((prev) => prev.filter((j) => j.id !== jobId));
       setFeedback({ type: "success", text: "Job posting deleted." });
+      showToast("success", "Job posting deleted.");
       router.refresh();
     } catch {
       setFeedback({ type: "error", text: "Network error while deleting job." });
@@ -239,7 +244,7 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
                   <button
                     type="button"
                     disabled={busyId === job.id}
-                    onClick={() => handleDelete(job.id)}
+                    onClick={() => setConfirmDeleteId(job.id)}
                     title="Delete job posting"
                     className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 cursor-pointer"
                   >
@@ -273,6 +278,19 @@ export function JobsModerator({ initialJobs }: { initialJobs: AdminJobItem[] }) 
         totalItems={filtered.length}
         pageSize={pageSize}
         onPageChange={setPage}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Delete Job Posting"
+        description="Are you sure you want to permanently delete this job posting?"
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) {
+            void handleDelete(confirmDeleteId);
+          }
+          setConfirmDeleteId(null);
+        }}
       />
     </div>
   );

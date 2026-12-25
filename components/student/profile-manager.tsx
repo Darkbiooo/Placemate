@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Star, Trash2, Upload } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useToast } from "@/components/ui/toast-provider";
 
 export interface ResumeItem {
   id: string;
@@ -34,6 +36,8 @@ interface ProfileManagerProps {
 
 export function ProfileManager({ initialProfile, initialResumes }: ProfileManagerProps) {
   const router = useRouter();
+  const { showToast } = useToast();
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const [name, setName] = useState(initialProfile.name);
   const [rollNo, setRollNo] = useState(initialProfile.rollNo);
@@ -92,9 +96,11 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
       }
 
       setProfileMsg({ type: "success", text: "Profile saved successfully." });
+      showToast("success", "Profile saved successfully.");
       router.refresh();
     } catch {
       setProfileMsg({ type: "error", text: "Network error while saving profile." });
+      showToast("error", "Network error while saving profile.");
     } finally {
       setSaving(false);
     }
@@ -229,7 +235,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -256,7 +262,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 required
                 value={rollNo}
                 onChange={(e) => setRollNo(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -270,7 +276,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 9876543210"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -285,7 +291,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 value={course}
                 onChange={(e) => setCourse(e.target.value)}
                 placeholder="B.Tech"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -300,7 +306,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 placeholder="Computer Science & Engineering"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -316,7 +322,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                 max={2035}
                 value={graduationYear}
                 onChange={(e) => setGraduationYear(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
               />
             </div>
 
@@ -334,7 +340,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                   max={10}
                   value={cgpa}
                   onChange={(e) => setCgpa(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
                 />
               </div>
               <div>
@@ -349,7 +355,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                   max={50}
                   value={backlogs}
                   onChange={(e) => setBacklogs(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
                 />
               </div>
             </div>
@@ -365,7 +371,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
               value={skillsText}
               onChange={(e) => setSkillsText(e.target.value)}
               placeholder="TypeScript, Next.js, PostgreSQL, Prisma"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -379,7 +385,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Brief summary of your projects, internships, and career interests..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -387,7 +393,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+              className="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60 transition-colors cursor-pointer"
             >
               {saving ? "Saving..." : "Save Profile"}
             </button>
@@ -465,7 +471,7 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
                   )}
                   <button
                     type="button"
-                    onClick={() => handleDeleteResume(resume.id)}
+                    onClick={() => setConfirmDeleteId(resume.id)}
                     title="Delete resume"
                     className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                   >
@@ -477,6 +483,19 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Delete Resume"
+        description="Are you sure you want to delete this resume? This action cannot be undone."
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) {
+            void handleDeleteResume(confirmDeleteId);
+          }
+          setConfirmDeleteId(null);
+        }}
+      />
     </div>
   );
 }

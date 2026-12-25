@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Briefcase, Calendar, CheckCircle2, MapPin, Search, Sparkles, XCircle } from "lucide-react";
+import { JobDetailDrawer } from "@/components/ui/job-detail-drawer";
 import { PaginationControls } from "@/components/ui/pagination-controls";
+import { useToast } from "@/components/ui/toast-provider";
 import type { SkillMatchResult } from "@/lib/resume-matcher";
 
 export interface JobBrowserItem {
@@ -42,11 +44,13 @@ interface JobsBrowserProps {
 
 export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [search, setSearch] = useState("");
   const [jobTypeFilter, setJobTypeFilter] = useState("ALL");
   const [eligibleOnly, setEligibleOnly] = useState(false);
   const [page, setPage] = useState(1);
   const pageSize = 10;
+  const [detailJob, setDetailJob] = useState<JobBrowserItem | null>(null);
 
   const [applyingJobId, setApplyingJobId] = useState<string | null>(null);
   const [selectedResumeId, setSelectedResumeId] = useState<string>(
@@ -101,7 +105,9 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        setFeedback({ type: "error", text: data.error ?? "Could not submit application." });
+        const msg = data.error ?? "Could not submit application.";
+        setFeedback({ type: "error", text: msg });
+        showToast("error", msg);
         return;
       }
 
@@ -109,9 +115,11 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
       setApplyingJobId(null);
       setNotes("");
       setFeedback({ type: "success", text: "Application submitted successfully." });
+      showToast("success", "Application submitted successfully.");
       router.refresh();
     } catch {
       setFeedback({ type: "error", text: "Network error while submitting application." });
+      showToast("error", "Network error while submitting application.");
     } finally {
       setSubmitting(false);
     }
@@ -152,7 +160,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
               setPage(1);
             }}
             placeholder="Search by role, company, location, or skill..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
           />
         </div>
 
@@ -163,7 +171,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
               setJobTypeFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-slate-900 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-900 focus:outline-none"
           >
             <option value="ALL">All Job Types</option>
             {jobTypes.map((type) => (
@@ -264,7 +272,14 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
                     </div>
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDetailJob(job)}
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      View Details
+                    </button>
                     {currentStatus ? (
                       <span className="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
                         Status: {currentStatus}
@@ -274,7 +289,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
                         type="button"
                         disabled={!job.eligible}
                         onClick={() => setApplyingJobId(isApplying ? null : job.id)}
-                        className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 transition-colors cursor-pointer"
+                        className="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 transition-colors cursor-pointer"
                       >
                         {isApplying ? "Cancel" : "Apply Now"}
                       </button>
@@ -282,7 +297,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
                   </div>
                 </div>
 
-                <p className="mt-4 text-sm text-slate-600 whitespace-pre-line">{job.description}</p>
+                <p className="mt-4 text-sm text-slate-600 line-clamp-2">{job.description}</p>
 
                 <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
                   <span className="rounded-md bg-slate-100 px-2 py-1">
@@ -376,7 +391,7 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
                         type="button"
                         disabled={submitting}
                         onClick={() => handleApply(job.id)}
-                        className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                        className="rounded-lg bg-blue-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer"
                       >
                         {submitting ? "Submitting..." : "Confirm Application"}
                       </button>
@@ -394,6 +409,13 @@ export function JobsBrowser({ jobs, resumes, hasProfile }: JobsBrowserProps) {
         totalItems={filteredJobs.length}
         pageSize={pageSize}
         onPageChange={setPage}
+      />
+
+      <JobDetailDrawer
+        job={detailJob}
+        currentStatus={detailJob ? (appliedMap[detailJob.id] ?? detailJob.applicationStatus) : null}
+        onClose={() => setDetailJob(null)}
+        onStartApply={(jobId) => setApplyingJobId(jobId)}
       />
     </div>
   );

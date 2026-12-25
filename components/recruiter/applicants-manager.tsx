@@ -292,7 +292,7 @@ export function ApplicantsManager({
                         onClick={() => handleStageUpdate(app.applicationId, stage)}
                         className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                           app.status === stage
-                            ? "bg-slate-900 text-white"
+                            ? "bg-blue-900 text-white"
                             : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                         }`}
                       >

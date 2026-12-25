@@ -1,33 +1,28 @@
 import Link from "next/link";
 import type { Role } from "@prisma/client";
-import { Briefcase, LayoutDashboard, UserCheck, Users, FileText } from "lucide-react";
+import { DesktopNav, type NavLinkItem } from "@/components/desktop-nav";
 import { MobileNav } from "@/components/mobile-nav";
 import { NotificationBell } from "@/components/notification-bell";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ToastProvider } from "@/components/ui/toast-provider";
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-}
-
-const ROLE_NAV: Record<Role, NavItem[]> = {
+const ROLE_NAV: Record<Role, NavLinkItem[]> = {
   STUDENT: [
-    { href: "/student/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
-    { href: "/student/jobs", label: "Jobs", icon: <Briefcase className="h-4 w-4" /> },
-    { href: "/student/applications", label: "Applications", icon: <FileText className="h-4 w-4" /> },
-    { href: "/student/profile", label: "Profile", icon: <UserCheck className="h-4 w-4" /> },
+    { href: "/student/dashboard", label: "Dashboard", icon: "dashboard" },
+    { href: "/student/jobs", label: "Jobs", icon: "jobs" },
+    { href: "/student/applications", label: "Applications", icon: "applications" },
+    { href: "/student/profile", label: "Profile", icon: "profile" },
   ],
   RECRUITER: [
-    { href: "/recruiter/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
-    { href: "/recruiter/jobs", label: "Job Postings", icon: <Briefcase className="h-4 w-4" /> },
-    { href: "/recruiter/profile", label: "Company Profile", icon: <UserCheck className="h-4 w-4" /> },
+    { href: "/recruiter/dashboard", label: "Dashboard", icon: "dashboard" },
+    { href: "/recruiter/jobs", label: "Job Postings", icon: "jobs" },
+    { href: "/recruiter/profile", label: "Company Profile", icon: "profile" },
   ],
   ADMIN: [
-    { href: "/admin/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4" /> },
-    { href: "/admin/users", label: "Users", icon: <Users className="h-4 w-4" /> },
-    { href: "/admin/jobs", label: "Job Moderation", icon: <Briefcase className="h-4 w-4" /> },
-    { href: "/admin/reports", label: "Reports", icon: <FileText className="h-4 w-4" /> },
+    { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard" },
+    { href: "/admin/users", label: "Users", icon: "users" },
+    { href: "/admin/jobs", label: "Job Moderation", icon: "jobs" },
+    { href: "/admin/reports", label: "Reports", icon: "reports" },
   ],
 };
 
@@ -55,23 +50,12 @@ export function DashboardShell({
               items={navItems.map((item) => ({ href: item.href, label: item.label }))}
             />
             <Link href={navItems[0].href} className="flex items-center gap-2 font-semibold text-slate-900">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-900 text-sm font-bold text-white">
                 P
               </span>
               <span>PlaceMate</span>
             </Link>
-            <nav className="hidden md:flex items-center gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
-                >
-                  {item.icon}
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <DesktopNav items={navItems} />
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4">
@@ -88,7 +72,7 @@ export function DashboardShell({
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </main>
     </div>
   );

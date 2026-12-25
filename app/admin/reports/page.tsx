@@ -82,7 +82,7 @@ export default async function AdminReportsPage() {
           </div>
           <a
             href="/api/admin/reports/export"
-            className="inline-flex w-fit items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
           >
             <Download className="h-4 w-4" />
             Export Applications CSV
@@ -128,7 +128,7 @@ export default async function AdminReportsPage() {
                     </div>
                     <div className="mt-1 h-2 w-full rounded-full bg-slate-100">
                       <div
-                        className="h-2 rounded-full bg-slate-900"
+                        className="h-2 rounded-full bg-teal-600"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -140,35 +140,37 @@ export default async function AdminReportsPage() {
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-base font-semibold text-slate-900">Department Summary</h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-sm">
-                <thead className="text-left text-xs font-semibold uppercase text-slate-500">
-                  <tr>
-                    <th className="py-2">Department</th>
-                    <th className="py-2 text-right">Students</th>
-                    <th className="py-2 text-right">Selected Offers</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {studentsByDept.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="py-4 text-center text-slate-500">
-                        No student profiles recorded yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    studentsByDept.map((row) => (
-                      <tr key={row.department}>
-                        <td className="py-2.5 font-medium text-slate-800">{row.department}</td>
-                        <td className="py-2.5 text-right text-slate-600">{row._count._all}</td>
-                        <td className="py-2.5 text-right font-semibold text-emerald-700">
-                          {selectedByDept.get(row.department) ?? 0}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            <div className="mt-4 space-y-3">
+              {studentsByDept.length === 0 ? (
+                <p className="py-4 text-center text-sm text-slate-500">
+                  No student profiles recorded yet.
+                </p>
+              ) : (
+                studentsByDept.map((row) => {
+                  const totalInDept = row._count._all;
+                  const selectedInDept = selectedByDept.get(row.department) ?? 0;
+                  const placementRate =
+                    totalInDept > 0 ? Math.min(100, Math.round((selectedInDept / totalInDept) * 100)) : 0;
+
+                  return (
+                    <div key={row.department}>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-medium text-slate-800">{row.department}</span>
+                        <span className="text-xs text-slate-600">
+                          <span className="font-semibold text-emerald-700">{selectedInDept}</span> /{" "}
+                          {totalInDept} ({placementRate}%)
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-2.5 w-full rounded-full bg-slate-100">
+                        <div
+                          className="h-2.5 rounded-full bg-emerald-600"
+                          style={{ width: `${placementRate}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
 
             {offersByCompany.size > 0 && (

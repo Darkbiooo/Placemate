@@ -264,7 +264,7 @@ export function JobEditForm({ job, endpoint, onCancel, onSaved }: JobEditFormPro
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+          className="rounded-lg bg-blue-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer"
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>

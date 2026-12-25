@@ -117,7 +117,7 @@ export function RecruiterProfileManager({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -144,7 +144,7 @@ export function RecruiterProfileManager({
               required
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -158,7 +158,7 @@ export function RecruiterProfileManager({
               value={designation}
               onChange={(e) => setDesignation(e.target.value)}
               placeholder="University Relations Lead"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -172,7 +172,7 @@ export function RecruiterProfileManager({
               value={industry}
               onChange={(e) => setIndustry(e.target.value)}
               placeholder="Software & Cloud"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
 
@@ -186,7 +186,7 @@ export function RecruiterProfileManager({
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
               placeholder="+91 9876543210"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
             />
           </div>
         </div>
@@ -201,7 +201,7 @@ export function RecruiterProfileManager({
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
             placeholder="https://company.example.com"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
           />
         </div>
 
@@ -215,7 +215,7 @@ export function RecruiterProfileManager({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe your company, engineering culture, and campus hiring focus..."
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
           />
         </div>
 
@@ -223,7 +223,7 @@ export function RecruiterProfileManager({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer"
+            className="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60 transition-colors cursor-pointer"
           >
             {saving ? "Saving..." : "Save Company Profile"}
           </button>

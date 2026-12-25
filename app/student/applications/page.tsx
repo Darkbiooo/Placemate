@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ApplicationStatus } from "@prisma/client";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { ApplicationStageStepper } from "@/components/student/application-stage-stepper";
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 
@@ -60,7 +61,7 @@ export default async function StudentApplicationsPage() {
           </div>
           <Link
             href="/student/jobs"
-            className="w-fit rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="w-fit rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
           >
             Browse Open Jobs
           </Link>
@@ -119,6 +120,11 @@ export default async function StudentApplicationsPage() {
                     <span className="font-medium text-slate-700">Your note:</span> {app.notes}
                   </p>
                 )}
+
+                <ApplicationStageStepper
+                  status={app.status}
+                  historyStatuses={app.statusHistory.map((h) => h.toStatus)}
+                />
 
                 {app.statusHistory.length > 0 && (
                   <div className="mt-4 border-t border-slate-100 pt-3">

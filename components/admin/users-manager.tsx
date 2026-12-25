@@ -167,7 +167,7 @@ export function UsersManager({
               setPage(1);
             }}
             placeholder="Search by name, email, roll no, or company..."
-            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-blue-900 focus:outline-none"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function UsersManager({
           <button
             type="button"
             onClick={() => setShowCreateAdmin((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-blue-800 transition-colors cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             {showCreateAdmin ? "Close" : "Create Admin"}
@@ -250,7 +250,7 @@ export function UsersManager({
             <button
               type="submit"
               disabled={creatingAdmin}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+              className="rounded-lg bg-blue-900 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60 cursor-pointer"
             >
               {creatingAdmin ? "Creating..." : "Create Admin"}
             </button>
@@ -331,7 +331,7 @@ export function UsersManager({
                             type="button"
                             disabled={busyId === u.id || isSelf}
                             onClick={() => updateUser(u.id, { status: nextStatus })}
-                            className="rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                            className="rounded-md bg-blue-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                           >
                             {isSelf
                               ? "Current Admin"
