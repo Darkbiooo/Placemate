@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export interface AdminUserItem {
@@ -37,6 +37,11 @@ export function UsersManager({
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [showCreateAdmin, setShowCreateAdmin] = useState(false);
+  const [adminName, setAdminName] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null,
   );
@@ -58,6 +63,43 @@ export function UsersManager({
     () => filtered.slice((page - 1) * pageSize, page * pageSize),
     [filtered, page],
   );
+
+  async function handleCreateAdmin(e: React.FormEvent) {
+    e.preventDefault();
+    setCreatingAdmin(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: adminName,
+          email: adminEmail,
+          password: adminPassword,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "error", text: data.error ?? "Failed to create admin account." });
+        return;
+      }
+
+      setUsers((prev) => [data.user, ...prev]);
+      setAdminName("");
+      setAdminEmail("");
+      setAdminPassword("");
+      setShowCreateAdmin(false);
+      setPage(1);
+      setFeedback({ type: "success", text: `Admin account created for ${data.user.email}.` });
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", text: "Network error while creating admin account." });
+    } finally {
+      setCreatingAdmin(false);
+    }
+  }
 
   async function updateUser(
     userId: string,
@@ -129,20 +171,92 @@ export function UsersManager({
           />
         </div>
 
-        <select
-          value={roleFilter}
-          onChange={(e) => {
-            setRoleFilter(e.target.value);
-            setPage(1);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
-        >
-          <option value="ALL">All Roles</option>
-          <option value="STUDENT">Students</option>
-          <option value="RECRUITER">Recruiters</option>
-          <option value="ADMIN">Admins</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={roleFilter}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+          >
+            <option value="ALL">All Roles</option>
+            <option value="STUDENT">Students</option>
+            <option value="RECRUITER">Recruiters</option>
+            <option value="ADMIN">Admins</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateAdmin((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <UserPlus className="h-4 w-4" />
+            {showCreateAdmin ? "Close" : "Create Admin"}
+          </button>
+        </div>
       </div>
+
+      {showCreateAdmin && (
+        <form
+          onSubmit={handleCreateAdmin}
+          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+        >
+          <h2 className="text-base font-semibold text-slate-900">Create New Admin Account</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-700">Full Name</label>
+              <input
+                type="text"
+                required
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+                placeholder="Placement Officer"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">Email Address</label>
+              <input
+                type="email"
+                required
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                placeholder="officer@college.edu"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700">Password</label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="Minimum 8 characters"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateAdmin(false)}
+              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={creatingAdmin}
+              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            >
+              {creatingAdmin ? "Creating..." : "Create Admin"}
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">

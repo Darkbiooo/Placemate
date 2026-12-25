@@ -14,7 +14,18 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  const defaultPassword = await bcrypt.hash("Password123!", 12);
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_PROD_SEED !== "true") {
+    throw new Error(
+      "Refusing to seed demo users in production. Set ALLOW_PROD_SEED=true and SEED_DEFAULT_PASSWORD to override.",
+    );
+  }
+
+  const rawPassword = process.env.SEED_DEFAULT_PASSWORD ?? "Password123!";
+  if (process.env.NODE_ENV === "production" && !process.env.SEED_DEFAULT_PASSWORD) {
+    throw new Error("SEED_DEFAULT_PASSWORD must be set when seeding in production.");
+  }
+
+  const defaultPassword = await bcrypt.hash(rawPassword, 12);
 
   // 1. Placement Administrator
   const admin = await prisma.user.upsert({
