@@ -1,6 +1,7 @@
 import type { ApplicationStatus } from "@prisma/client";
 import { Download } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { PlacementInsightsPanel } from "@/components/admin/placement-insights-panel";
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 
@@ -188,6 +189,8 @@ export default async function AdminReportsPage() {
             )}
           </div>
         </div>
+
+        <PlacementInsightsPanel />
       </div>
     </DashboardShell>
   );

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Star, Trash2, Upload } from "lucide-react";
+import { ResumeReviewPanel } from "@/components/student/resume-review-panel";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast-provider";
 
@@ -482,6 +483,12 @@ export function ProfileManager({ initialProfile, initialResumes }: ProfileManage
             ))
           )}
         </div>
+
+        {resumes.length > 0 && (
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <ResumeReviewPanel buttonLabel="AI Review Primary Resume" />
+          </div>
+        )}
       </div>
 
       <ConfirmDialog

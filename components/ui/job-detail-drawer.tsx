@@ -1,6 +1,7 @@
 "use client";
 
 import { Briefcase, Calendar, CheckCircle2, MapPin, Sparkles, X, XCircle } from "lucide-react";
+import { ResumeReviewPanel } from "@/components/student/resume-review-panel";
 import type { JobBrowserItem } from "@/components/student/jobs-browser";
 
 interface JobDetailDrawerProps {
@@ -145,6 +146,10 @@ export function JobDetailDrawer({
               {job.eligibilityReasons.join(" ")}
             </div>
           )}
+
+          <div className="border-t border-slate-100 pt-4">
+            <ResumeReviewPanel jobId={job.id} buttonLabel="AI Resume Fit & Tailoring Tips" />
+          </div>
         </div>
 
         <div className="mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4">

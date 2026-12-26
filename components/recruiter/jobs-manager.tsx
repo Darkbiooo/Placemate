@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Briefcase, Calendar, MapPin, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Briefcase, Calendar, MapPin, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
 import { JobEditForm, type EditableJobValues } from "@/components/shared/job-edit-form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationControls } from "@/components/ui/pagination-controls";
@@ -61,9 +61,58 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
   const [description, setDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [draftingAi, setDraftingAi] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null,
   );
+
+  async function handleDraftWithAi() {
+    if (!title.trim()) {
+      const msg = "Enter a job title first to draft with AI.";
+      setFeedback({ type: "error", text: msg });
+      showToast("error", msg);
+      return;
+    }
+
+    setDraftingAi(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/recruiter/jobs/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          jobType,
+          location,
+          hints: requiredSkillsText,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data.error ?? "Failed to draft job description.";
+        setFeedback({ type: "error", text: msg });
+        showToast("error", msg);
+        return;
+      }
+
+      setDescription(data.description ?? "");
+      if (Array.isArray(data.requiredSkills) && data.requiredSkills.length > 0) {
+        setRequiredSkillsText(data.requiredSkills.join(", "));
+      }
+      showToast(
+        "success",
+        data.mode === "ai"
+          ? "Drafted job description & skills with Gemini AI."
+          : "Drafted template job description & skills.",
+      );
+    } catch {
+      showToast("error", "Network error while drafting job description.");
+    } finally {
+      setDraftingAi(false);
+    }
+  }
 
   async function handleCreateJob(e: React.FormEvent) {
     e.preventDefault();
@@ -366,7 +415,23 @@ export function JobsManager({ initialJobs, hasProfile }: JobsManagerProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">Job Description</label>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <label className="block text-sm font-medium text-slate-700">Job Description</label>
+                <p className="text-xs text-slate-500">
+                  Enter a job title (and optional skills above), then click Draft with AI to auto-generate.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={draftingAi}
+                onClick={handleDraftWithAi}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {draftingAi ? "Drafting..." : "Draft with AI"}
+              </button>
+            </div>
             <textarea
               rows={4}
               required

@@ -48,6 +48,13 @@ const STAGES: ApplicationStage[] = [
   "REJECTED",
 ];
 
+interface FitSummaryState {
+  mode: "ai" | "rule-based";
+  summary: string;
+  highlights: string[];
+  concerns: string[];
+}
+
 export function ApplicantsManager({
   initialApplicants,
 }: {
@@ -61,6 +68,8 @@ export function ApplicantsManager({
   const pageSize = 10;
   const [remarksMap, setRemarksMap] = useState<Record<string, string>>({});
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [fitLoadingId, setFitLoadingId] = useState<string | null>(null);
+  const [fitMap, setFitMap] = useState<Record<string, FitSummaryState>>({});
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null,
   );
@@ -76,6 +85,27 @@ export function ApplicantsManager({
   }, [applicants, stageFilter, sortBy]);
 
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  async function handleGenerateFitSummary(applicationId: string) {
+    setFitLoadingId(applicationId);
+    setFeedback(null);
+
+    try {
+      const res = await fetch(`/api/recruiter/applications/${applicationId}/fit-summary`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: "error", text: data.error ?? "Failed to generate AI fit summary." });
+        return;
+      }
+      setFitMap((prev) => ({ ...prev, [applicationId]: data as FitSummaryState }));
+    } catch {
+      setFeedback({ type: "error", text: "Network error while generating fit summary." });
+    } finally {
+      setFitLoadingId(null);
+    }
+  }
 
   async function handleStageUpdate(applicationId: string, nextStatus: ApplicationStage) {
     setUpdatingId(applicationId);
@@ -265,6 +295,49 @@ export function ApplicantsManager({
                       {app.notes}
                     </p>
                   )}
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      disabled={fitLoadingId === app.applicationId}
+                      onClick={() => handleGenerateFitSummary(app.applicationId)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-60 transition-colors cursor-pointer"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {fitLoadingId === app.applicationId
+                        ? "Generating Fit Summary..."
+                        : fitMap[app.applicationId]
+                          ? "Refresh AI Fit Summary"
+                          : "AI Fit Summary"}
+                    </button>
+
+                    {fitMap[app.applicationId] && (
+                      <div className="mt-2 rounded-lg border border-slate-200 bg-white p-3 text-xs space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-medium text-slate-900">
+                            {fitMap[app.applicationId].summary}
+                          </p>
+                          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                            {fitMap[app.applicationId].mode === "ai" ? "Gemini AI" : "Rule-based"}
+                          </span>
+                        </div>
+                        {fitMap[app.applicationId].highlights.length > 0 && (
+                          <ul className="list-disc pl-4 space-y-0.5 text-emerald-700">
+                            {fitMap[app.applicationId].highlights.map((h, i) => (
+                              <li key={i}>{h}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {fitMap[app.applicationId].concerns.length > 0 && (
+                          <ul className="list-disc pl-4 space-y-0.5 text-amber-700">
+                            {fitMap[app.applicationId].concerns.map((c, i) => (
+                              <li key={i}>{c}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2 sm:min-w-64">

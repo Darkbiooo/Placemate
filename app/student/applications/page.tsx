@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ApplicationStatus } from "@prisma/client";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ApplicationStageStepper } from "@/components/student/application-stage-stepper";
+import { InterviewPrepPanel } from "@/components/student/interview-prep-panel";
 import { requireRole } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 
@@ -125,6 +126,10 @@ export default async function StudentApplicationsPage() {
                   status={app.status}
                   historyStatuses={app.statusHistory.map((h) => h.toStatus)}
                 />
+
+                {(app.status === "SHORTLISTED" || app.status === "INTERVIEW") && (
+                  <InterviewPrepPanel applicationId={app.id} />
+                )}
 
                 {app.statusHistory.length > 0 && (
                   <div className="mt-4 border-t border-slate-100 pt-3">
